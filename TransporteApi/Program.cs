@@ -15,10 +15,16 @@ builder.Services.AddSwaggerGen();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+// Habilitar Swagger en todos los entornos (no solo en Development)
 app.UseSwagger();
-app.UseSwaggerUI();
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "TransporteApi V1");
+    c.RoutePrefix = string.Empty; // Esto hace que Swagger sea la página de inicio (/)
+});
 
-app.UseHttpsRedirection();
+// Comentar HTTPS redirection para contenedores (usar HTTP en puerto 8080)
+// app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
