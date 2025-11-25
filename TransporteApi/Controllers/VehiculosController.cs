@@ -29,7 +29,7 @@ namespace TransporteApi.Controllers
             //var vehiculo = await _context.Vehiculos.FindAsync(id);
 
             //Ejecucion de SP
-            var vehiculo = await _context.Vehiculos.FromSqlRaw("EXEC [dbo].[sp_ObtenerVehiculoPorId] @Id = " + id ).ToListAsync();
+            var vehiculo = await _context.Vehiculos.FromSqlRaw("EXEC [dbo].[sp_ObtenerVehiculoPorId] @Id = " + id).ToListAsync();
 
             return vehiculo == null ? NotFound() : Ok(vehiculo);
         }
@@ -53,7 +53,7 @@ namespace TransporteApi.Controllers
             StringBuilder SB = new StringBuilder();
 
             SB.AppendLine("EXEC UpdateVehiculo");
-            SB.AppendLine(vehiculo.Modelo != null ?"@Modelo" + vehiculo.Modelo : "");
+            SB.AppendLine(vehiculo.Modelo != null ? "@Modelo" + vehiculo.Modelo : "");
             SB.AppendLine(vehiculo.Marca != null ? "@Marca" + vehiculo.Marca : "");
             SB.AppendLine(vehiculo.Anio != null ? "@Anio" + vehiculo.Anio : "");
 
@@ -281,6 +281,47 @@ namespace TransporteApi.Controllers
             {
                 return BadRequest($"Ocurrió un error: {ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// MEtodo creado por IA para insertar datos iniciales en la tabla Vehiculos
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost("InsertarDatosIniciales")]
+        public async Task<ActionResult> InsertarDatosIniciales()
+        {
+            // Verifica si ya existen registros
+            if (await _context.Vehiculos.AnyAsync())
+                return BadRequest("Ya existen registros en la tabla Vehiculos.");
+
+            var vehiculos = new List<Vehiculo>
+            {
+                new Vehiculo { Marca = "Toyota", Modelo = "Corolla", Anio = 2020 },
+                new Vehiculo { Marca = "Ford", Modelo = "Focus", Anio = 2018 },
+                new Vehiculo { Marca = "Chevrolet", Modelo = "Onix", Anio = 2021 },
+                new Vehiculo { Marca = "Volkswagen", Modelo = "Golf", Anio = 2019 },
+                new Vehiculo { Marca = "Renault", Modelo = "Sandero", Anio = 2017 },
+                new Vehiculo { Marca = "Peugeot", Modelo = "208", Anio = 2022 },
+                new Vehiculo { Marca = "Fiat", Modelo = "Cronos", Anio = 2020 },
+                new Vehiculo { Marca = "Honda", Modelo = "Civic", Anio = 2016 },
+                new Vehiculo { Marca = "Nissan", Modelo = "Sentra", Anio = 2019 },
+                new Vehiculo { Marca = "Hyundai", Modelo = "Elantra", Anio = 2021 },
+                new Vehiculo { Marca = "Kia", Modelo = "Rio", Anio = 2018 },
+                new Vehiculo { Marca = "Citroen", Modelo = "C3", Anio = 2020 },
+                new Vehiculo { Marca = "Mazda", Modelo = "3", Anio = 2022 },
+                new Vehiculo { Marca = "Suzuki", Modelo = "Swift", Anio = 2017 },
+                new Vehiculo { Marca = "Mitsubishi", Modelo = "Lancer", Anio = 2015 },
+                new Vehiculo { Marca = "Subaru", Modelo = "Impreza", Anio = 2019 },
+                new Vehiculo { Marca = "BMW", Modelo = "Serie 1", Anio = 2021 },
+                new Vehiculo { Marca = "Mercedes-Benz", Modelo = "Clase A", Anio = 2020 },
+                new Vehiculo { Marca = "Audi", Modelo = "A3", Anio = 2018 },
+                new Vehiculo { Marca = "Volvo", Modelo = "S60", Anio = 2022 }
+            };
+
+            _context.Vehiculos.AddRange(vehiculos);
+            await _context.SaveChangesAsync();
+
+            return Ok("Datos iniciales insertados correctamente.");
         }
     }
 }
